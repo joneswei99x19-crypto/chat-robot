@@ -41,7 +41,7 @@ class Rag:
         )
         return resp.choices[0].message.content.strip()
 
-    def retrieve(self, question, k=5, use_rewrite=True):
+    def retrieve(self, question, k=5, use_rewrite=False):
         """检索前 k 个 chunk。页面和评估都走这里。"""
         query = question
         if use_rewrite:

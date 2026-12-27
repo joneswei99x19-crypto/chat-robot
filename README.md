@@ -4,11 +4,11 @@ A RAG practice project: a Q&A bot over the Model Rules of Employment (English ve
 
 ## Status
 
-- [x] Convert Word to Markdown
-- [x] Split into chunks
-- [ ] Embeddings and retrieval
-- [ ] Answer generation
-- [ ] Evaluation
+- [✅] Convert Word to Markdown
+- [✅] Split into chunks
+- [✅] Embeddings and retrieval
+- [✅] Answer generation
+- [✅] Evaluation
 
 ## Setup
 
