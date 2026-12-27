@@ -1,0 +1,9 @@
+[project]
+name = "chat-robot"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-text-splitters>=1.2.0",
+    "markitdown[docx]>=0.1.10",
+    "tiktoken>=0.14.0",
+]

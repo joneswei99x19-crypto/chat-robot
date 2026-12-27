@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+
+# macOS
+.DS_Store
+
+# 密钥
+.env
+
+# 生成的文件
+chunks.jsonl
+rules.md
+
+# 原始文档
+rules.docx
+
+# 备份和重复下载
+split_v1.py
+split\ (*).py
+.vscode/
