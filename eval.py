@@ -1,8 +1,8 @@
 # 检索评估：正确的条文有没有进前 K 名
-# 用法: uv run python eval.py
-import json, re
-import numpy as np
-from sentence_transformers import SentenceTransformer
+# 用法: uv run python eval.py             不改写（基线）
+#       uv run python eval.py --rewrite   查询改写
+import json, re, sys
+from rag import Rag
 
 K = 5
 
@@ -31,18 +31,14 @@ def find_rank(top_chunks, article):
 
 def main():
     # 1. 读数据
-    chunks = load_jsonl("chunks.jsonl")
-    vectors = np.load("vectors.npy")
-    assert len(chunks) == len(vectors), "请重新运行 embed.py"
+    use_rewrite = "--rewrite" in sys.argv
     questions = load_jsonl("questions.jsonl")
-    model = SentenceTransformer("BAAI/bge-m3")
+    rag = Rag()
 
     # 2. 一题一题检索
     hits = 0
     for item in questions:
-        q_vector = model.encode(item["q"], normalize_embeddings=True)
-        scores = vectors @ q_vector
-        top = [chunks[i] for i in np.argsort(-scores)[:K]]
+        top = rag.retrieve(item["q"], k=K, use_rewrite=use_rewrite)
         rank = find_rank(top, item["article"])
         if rank:
             hits += 1
@@ -51,7 +47,10 @@ def main():
             print(f"✗ 未命中  {item['q']}（应为 Article {item['article']}）")
 
     # 3. 汇总
-    print(f"\n前 {K} 命中率: {hits}/{len(questions)} = {hits / len(questions):.0%}")
+    mode = "改写" if use_rewrite else "基线"
+    print(
+        f"\n[{mode}] 前 {K} 命中率: {hits}/{len(questions)} = {hits / len(questions):.0%}"
+    )
 
 
 if __name__ == "__main__":

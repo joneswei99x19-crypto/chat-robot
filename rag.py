@@ -26,12 +26,33 @@ class Rag:
         assert len(self.rows) == len(self.vectors), "请重新运行 embed.py"
         self.model = SentenceTransformer("BAAI/bge-m3")
 
+    def rewrite(self, question):
+        """把口语或其他语言的问题改写成正式的英文检索语句。"""
+        resp = self.client.chat.completions.create(
+            model="deepseek-flash",
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Rewrite the question as a formal English search query for a "
+                    "company's Rules of Employment. Keep all facts. Output only the query.",
+                },
+                {"role": "user", "content": question},
+            ],
+        )
+        return resp.choices[0].message.content.strip()
+
+    def retrieve(self, question, k=5, use_rewrite=True):
+        """检索前 k 个 chunk。页面和评估都走这里。"""
+        query = question
+        if use_rewrite:
+            query = question + "\n" + self.rewrite(question)  # 保留原问题，防止改写跑偏
+        scores = self.vectors @ self.model.encode(query, normalize_embeddings=True)
+        return [self.rows[i] for i in np.argsort(-scores)[:k]]
+
     def ask(self, question, history=()):
         # 追问（如“每周 20 小时”）要带上前一个问题一起检索
         previous = [m["content"] for m in history if m["role"] == "user"][-1:]
-        query = "\n".join(previous + [question])
-        scores = self.vectors @ self.model.encode(query, normalize_embeddings=True)
-        top = [self.rows[i] for i in np.argsort(-scores)[:5]]
+        top = self.retrieve("\n".join(previous + [question]))
         sources = "\n\n".join(
             f'<source type="{r["type"]}">\n{r["content"]}\n</source>' for r in top
         )
