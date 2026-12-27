@@ -19,3 +19,4 @@ rules.docx
 split_v1.py
 split\ (*).py
 .vscode/
+vectors.npy
