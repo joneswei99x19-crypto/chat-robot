@@ -5,6 +5,9 @@ requires-python = ">=3.12"
 dependencies = [
     "langchain-text-splitters>=1.2.0",
     "markitdown[docx]>=0.1.10",
+    "openai>=3.76.1",
+    "python-dotenv>=1.2.5",
     "sentence-transformers>=6.3.0",
+    "streamlit>=1.69.0",
     "tiktoken>=0.14.0",
 ]
